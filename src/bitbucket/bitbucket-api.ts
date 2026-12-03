@@ -150,6 +150,20 @@ export class BitbucketApi {
   }
 
   /**
+   * Create a tag
+   *
+   * Uses the JSON refs endpoint with body `{name, target: {hash}}`; the target
+   * commit is resolved by the caller. Bitbucket Cloud cannot create annotated
+   * tags through the REST API, so only lightweight tags are supported.
+   */
+  async createTag(workspace: string, repoSlug: string, options: {name: string; targetHash: string}): Promise<ApiResult> {
+    return this.request(`/repositories/${workspace}/${repoSlug}/refs/tags`, {
+      body: JSON.stringify({name: options.name, target: {hash: options.targetHash}}),
+      method: 'POST',
+    })
+  }
+
+  /**
    * Decline a pull request
    */
   async declinePullRequest(workspace: string, repoSlug: string, pullRequestId: number): Promise<ApiResult> {
@@ -177,6 +191,19 @@ export class BitbucketApi {
    */
   async deleteRepository(workspace: string, repoSlug: string): Promise<ApiResult> {
     return this.request(`/repositories/${workspace}/${repoSlug}`, {
+      method: 'DELETE',
+    })
+  }
+
+  /**
+   * Delete a tag
+   *
+   * `name` is the raw tag name; it is URL-encoded exactly once here, so names
+   * containing `/`, spaces, `#` or `?` reach the API intact. Answers 204 with
+   * no body, which `request()` turns into `{success: true, data: true}`.
+   */
+  async deleteTag(workspace: string, repoSlug: string, name: string): Promise<ApiResult> {
+    return this.request(`/repositories/${workspace}/${repoSlug}/refs/tags/${encodeURIComponent(name)}`, {
       method: 'DELETE',
     })
   }
@@ -276,6 +303,16 @@ export class BitbucketApi {
   async getRepository(workspace: string, repoSlug: string): Promise<ApiResult> {
     const path = `/repositories/${this.toPathSegment(workspace)}/${this.toPathSegment(repoSlug)}`
     return this.request(path, {authenticated: this.config !== undefined})
+  }
+
+  /**
+   * Get a tag
+   *
+   * `name` is the raw tag name; it is URL-encoded exactly once here, so names
+   * containing `/`, spaces, `#` or `?` reach the API intact.
+   */
+  async getTag(workspace: string, repoSlug: string, name: string): Promise<ApiResult> {
+    return this.request(`/repositories/${workspace}/${repoSlug}/refs/tags/${encodeURIComponent(name)}`)
   }
 
   /**
@@ -507,6 +544,29 @@ export class BitbucketApi {
     if (q) params.set('q', q)
 
     return this.request(`/repositories/${workspace}?${params.toString()}`)
+  }
+
+  /**
+   * List a repository's tags
+   *
+   * Returns a single page of the collection, pagination metadata included.
+   * `q` and `sort` are Bitbucket's own query-string expressions and are passed
+   * through without interpretation.
+   */
+  async listTags(
+    workspace: string,
+    repoSlug: string,
+    options: {page?: number; pagelen?: number; q?: string; sort?: string} = {},
+  ): Promise<ApiResult> {
+    const params = new URLSearchParams({
+      page: String(options.page ?? 1),
+      pagelen: String(options.pagelen ?? 10),
+    })
+
+    if (options.q) params.set('q', options.q)
+    if (options.sort) params.set('sort', options.sort)
+
+    return this.request(`/repositories/${workspace}/${repoSlug}/refs/tags?${params.toString()}`)
   }
 
   /**

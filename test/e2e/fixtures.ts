@@ -219,6 +219,24 @@ export async function seedBranch(slug: string, fromSha: string, name: string): P
 }
 
 /**
+ * Creates a lightweight tag at an existing commit.
+ *
+ * Like branches, tags are seeded through the raw REST API rather than the CLI:
+ * they are the oracle the tag commands are checked against.
+ *
+ * @param slug The repository slug.
+ * @param fromSha The commit the tag points at.
+ * @param name The tag name to create.
+ */
+export async function seedTag(slug: string, fromSha: string, name: string): Promise<void> {
+  const {workspace} = requireEnv()
+  const tag = await call('POST', `/repositories/${workspace}/${slug}/refs/tags`, {
+    body: {name, target: {hash: fromSha}},
+  })
+  assertStatus(`seedTag ${name}`, tag.status, tag.body, [200, 201])
+}
+
+/**
  * Reads a ref's HTTP status straight from the REST API.
  *
  * @param slug The repository slug.
@@ -229,6 +247,20 @@ export async function seedBranch(slug: string, fromSha: string, name: string): P
 export async function refHttpStatus(slug: string, name: string): Promise<number> {
   const {workspace} = requireEnv()
   const {status} = await call('GET', `/repositories/${workspace}/${slug}/refs/branches/${encodeURIComponent(name)}`)
+  return status
+}
+
+/**
+ * Reads a tag's HTTP status straight from the REST API.
+ *
+ * @param slug The repository slug.
+ * @param name The tag name (raw; encoded here once, so slash-containing
+ *   names work as an independent oracle).
+ * @returns The status code: 200 while the tag exists, 404 once deleted.
+ */
+export async function tagHttpStatus(slug: string, name: string): Promise<number> {
+  const {workspace} = requireEnv()
+  const {status} = await call('GET', `/repositories/${workspace}/${slug}/refs/tags/${encodeURIComponent(name)}`)
   return status
 }
 
