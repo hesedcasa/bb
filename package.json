@@ -76,6 +76,9 @@
       "bb:repo": {
         "description": "Perform various operations on repository"
       },
+      "bb:tag": {
+        "description": "Get, list, create, or delete tags"
+      },
       "bb:workspace": {
         "description": "Get workspace details or list workspaces"
       }

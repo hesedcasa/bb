@@ -100,6 +100,41 @@ export async function createBranch(
   return bb.createBranch(workspace, repoSlug, options)
 }
 
+export async function getTag(
+  config: AuthConfig,
+  workspace: string,
+  repoSlug: string,
+  name: string,
+): Promise<ApiResult> {
+  const bb = await getClient(config)
+  return bb.getTag(workspace, repoSlug, name)
+}
+
+export async function listTags(
+  config: AuthConfig,
+  workspace: string,
+  repoSlug: string,
+  options: {page?: number; pagelen?: number; q?: string; sort?: string} = {},
+): Promise<ApiResult> {
+  const bb = await getClient(config)
+  return bb.listTags(workspace, repoSlug, options)
+}
+
+export async function createTag(
+  config: AuthConfig,
+  workspace: string,
+  repoSlug: string,
+  options: {name: string; targetHash: string},
+): Promise<ApiResult> {
+  const bb = await getClient(config)
+  return bb.createTag(workspace, repoSlug, options)
+}
+
+export async function deleteTag(config: AuthConfig, workspace: string, repoSlug: string, name: string): Promise<ApiResult> {
+  const bb = await getClient(config)
+  return bb.deleteTag(workspace, repoSlug, name)
+}
+
 // eslint-disable-next-line max-params
 export async function listCommits(
   config: AuthConfig,

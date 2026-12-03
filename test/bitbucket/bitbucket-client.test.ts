@@ -30,6 +30,10 @@ describe('bitbucket-client', () => {
   let getBranchFn: any
   let listBranchesFn: any
   let createBranchFn: any
+  let getTagFn: any
+  let listTagsFn: any
+  let createTagFn: any
+  let deleteTagFn: any
 
   let mockApiInstance: Record<string, SinonStub>
   let BitbucketApiStub: SinonStub
@@ -41,19 +45,23 @@ describe('bitbucket-client', () => {
       createBranch: stub().resolves(mockResult),
       createPullRequest: stub().resolves(mockResult),
       createRepository: stub().resolves(mockResult),
+      createTag: stub().resolves(mockResult),
       declinePullRequest: stub().resolves(mockResult),
       deleteRepository: stub().resolves(mockResult),
+      deleteTag: stub().resolves(mockResult),
       getBranch: stub().resolves(mockResult),
       getPipeline: stub().resolves(mockResult),
       getPipelineStepLog: stub().resolves(mockResult),
       getPullRequest: stub().resolves(mockResult),
       getRepository: stub().resolves(mockResult),
+      getTag: stub().resolves(mockResult),
       getWorkspace: stub().resolves(mockResult),
       listBranches: stub().resolves(mockResult),
       listPipelines: stub().resolves(mockResult),
       listPipelineSteps: stub().resolves(mockResult),
       listPullRequests: stub().resolves(mockResult),
       listRepositories: stub().resolves(mockResult),
+      listTags: stub().resolves(mockResult),
       listWorkspaces: stub().resolves(mockResult),
       mergePullRequest: stub().resolves(mockResult),
       testConnection: stub().resolves(mockResult),
@@ -91,6 +99,10 @@ describe('bitbucket-client', () => {
     getBranchFn = mod.getBranch
     listBranchesFn = mod.listBranches
     createBranchFn = mod.createBranch
+    getTagFn = mod.getTag
+    listTagsFn = mod.listTags
+    createTagFn = mod.createTag
+    deleteTagFn = mod.deleteTag
   })
 
   afterEach(() => {
@@ -394,6 +406,78 @@ describe('bitbucket-client', () => {
       const failure = {error: {message: 'denied'}, success: false}
       mockApiInstance.createBranch.resolves(failure)
       const result = await createBranchFn(mockConfig, 'ws', 'repo', {name: 'feature/x', targetHash: 'abc123'})
+      expect(result).to.deep.equal(failure)
+    })
+  })
+
+  describe('getTag', () => {
+    it('creates the client with the given config and forwards the raw tag name', async () => {
+      const result = await getTagFn(mockConfig, 'ws', 'repo', 'release/1.0')
+      expect(BitbucketApiStub.calledWith(mockConfig)).to.be.true
+      expect(mockApiInstance.getTag.calledOnce).to.be.true
+      expect(mockApiInstance.getTag.calledWith('ws', 'repo', 'release/1.0')).to.be.true
+      expect(result).to.deep.equal(mockResult)
+    })
+
+    it('passes a failing result through unchanged', async () => {
+      const failure = {error: {message: 'Tag not found'}, success: false}
+      mockApiInstance.getTag.resolves(failure)
+      const result = await getTagFn(mockConfig, 'ws', 'repo', 'missing')
+      expect(result).to.deep.equal(failure)
+    })
+  })
+
+  describe('listTags', () => {
+    it('delegates with an empty options object when none are given', async () => {
+      const result = await listTagsFn(mockConfig, 'ws', 'repo')
+      expect(mockApiInstance.listTags.calledOnce).to.be.true
+      expect(mockApiInstance.listTags.calledWith('ws', 'repo', {})).to.be.true
+      expect(result).to.deep.equal(mockResult)
+    })
+
+    it('preserves supplied options', async () => {
+      const opts = {page: 2, pagelen: 25, q: 'name ~ "v1"', sort: '-name'}
+      const result = await listTagsFn(mockConfig, 'ws', 'repo', opts)
+      expect(mockApiInstance.listTags.calledWith('ws', 'repo', opts)).to.be.true
+      expect(result).to.deep.equal(mockResult)
+    })
+
+    it('passes a failing result through unchanged', async () => {
+      const failure = {error: {message: 'Repository not found'}, success: false}
+      mockApiInstance.listTags.resolves(failure)
+      const result = await listTagsFn(mockConfig, 'ws', 'repo')
+      expect(result).to.deep.equal(failure)
+    })
+  })
+
+  describe('createTag', () => {
+    it('delegates with name and targetHash', async () => {
+      const result = await createTagFn(mockConfig, 'ws', 'repo', {name: 'v1.0.0', targetHash: 'abc123'})
+      expect(mockApiInstance.createTag.calledOnce).to.be.true
+      expect(mockApiInstance.createTag.calledWith('ws', 'repo', {name: 'v1.0.0', targetHash: 'abc123'})).to.be.true
+      expect(result).to.deep.equal(mockResult)
+    })
+
+    it('passes a failing result through unchanged', async () => {
+      const failure = {error: {message: 'denied'}, success: false}
+      mockApiInstance.createTag.resolves(failure)
+      const result = await createTagFn(mockConfig, 'ws', 'repo', {name: 'v1.0.0', targetHash: 'abc123'})
+      expect(result).to.deep.equal(failure)
+    })
+  })
+
+  describe('deleteTag', () => {
+    it('delegates with workspace, repo, and raw tag name', async () => {
+      const result = await deleteTagFn(mockConfig, 'ws', 'repo', 'release/1.0')
+      expect(mockApiInstance.deleteTag.calledOnce).to.be.true
+      expect(mockApiInstance.deleteTag.calledWith('ws', 'repo', 'release/1.0')).to.be.true
+      expect(result).to.deep.equal(mockResult)
+    })
+
+    it('passes a failing result through unchanged', async () => {
+      const failure = {error: {message: 'Tag not found'}, success: false}
+      mockApiInstance.deleteTag.resolves(failure)
+      const result = await deleteTagFn(mockConfig, 'ws', 'repo', 'missing')
       expect(result).to.deep.equal(failure)
     })
   })

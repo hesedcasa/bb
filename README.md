@@ -75,6 +75,10 @@ USAGE
 * [`bb bb repo create WORKSPACE REPOSLUG`](#bb-bb-repo-create-workspace-reposlug)
 * [`bb bb repo delete WORKSPACE REPOSLUG`](#bb-bb-repo-delete-workspace-reposlug)
 * [`bb bb repo list WORKSPACE`](#bb-bb-repo-list-workspace)
+* [`bb bb tag WORKSPACE REPOSLUG TAGNAME`](#bb-bb-tag-workspace-reposlug-tagname)
+* [`bb bb tag create WORKSPACE REPOSLUG`](#bb-bb-tag-create-workspace-reposlug)
+* [`bb bb tag delete WORKSPACE REPOSLUG TAGNAME`](#bb-bb-tag-delete-workspace-reposlug-tagname)
+* [`bb bb tag list WORKSPACE REPOSLUG`](#bb-bb-tag-list-workspace-reposlug)
 * [`bb bb workspace WORKSPACE`](#bb-bb-workspace-workspace)
 * [`bb bb workspace list`](#bb-bb-workspace-list)
 
@@ -1158,6 +1162,129 @@ EXAMPLES
 ```
 
 _See code: [src/commands/bb/repo/list.ts](https://github.com/hesedcasa/bb/blob/v0.17.0/src/commands/bb/repo/list.ts)_
+
+## `bb bb tag WORKSPACE REPOSLUG TAGNAME`
+
+Get details of a specific tag
+
+```
+USAGE
+  $ bb bb tag WORKSPACE REPOSLUG TAGNAME [-p <value>] [--toon]
+
+ARGUMENTS
+  WORKSPACE  Workspace slug or UUID
+  REPOSLUG   Repository slug
+  TAGNAME    Tag name
+
+FLAGS
+  -p, --profile=<value>  Authentication profile name
+      --toon             Format output as toon
+
+DESCRIPTION
+  Get details of a specific tag
+
+EXAMPLES
+  $ bb bb tag my-workspace my-repo v1.2.3
+
+  $ bb bb tag my-workspace my-repo release/1.2.3
+```
+
+_See code: [src/commands/bb/tag/index.ts](https://github.com/hesedcasa/bb/blob/v0.17.0/src/commands/bb/tag/index.ts)_
+
+## `bb bb tag create WORKSPACE REPOSLUG`
+
+Create a new lightweight tag, at a commit hash, on another branch, or at the repository's default branch by default
+
+```
+USAGE
+  $ bb bb tag create WORKSPACE REPOSLUG --name <value> [-p <value>] [--target <value>] [--toon]
+
+ARGUMENTS
+  WORKSPACE  Workspace slug or UUID
+  REPOSLUG   Repository slug
+
+FLAGS
+  -p, --profile=<value>  Authentication profile name
+      --name=<value>     (required) New tag name
+      --target=<value>   Commit hash or branch name to tag; hexadecimal strings up to 40 characters are resolved as
+                         commits (defaults to the repository's default branch)
+      --toon             Format output as toon
+
+DESCRIPTION
+  Create a new lightweight tag, at a commit hash, on another branch, or at the repository's default branch by default
+
+EXAMPLES
+  $ bb bb tag create my-workspace my-repo --name v1.2.3
+
+  $ bb bb tag create my-workspace my-repo --name v1.2.3 --target feature/x
+
+  $ bb bb tag create my-workspace my-repo --name v1.2.3 --target a1b2c3d4 -p work
+```
+
+_See code: [src/commands/bb/tag/create.ts](https://github.com/hesedcasa/bb/blob/v0.17.0/src/commands/bb/tag/create.ts)_
+
+## `bb bb tag delete WORKSPACE REPOSLUG TAGNAME`
+
+Delete a tag
+
+```
+USAGE
+  $ bb bb tag delete WORKSPACE REPOSLUG TAGNAME [--force] [-p <value>] [--toon]
+
+ARGUMENTS
+  WORKSPACE  Workspace slug or UUID
+  REPOSLUG   Repository slug
+  TAGNAME    Tag name
+
+FLAGS
+  -p, --profile=<value>  Authentication profile name
+      --force            Required to confirm deletion; without it the command refuses to run
+      --toon             Format output as toon
+
+DESCRIPTION
+  Delete a tag
+
+EXAMPLES
+  $ bb bb tag delete my-workspace my-repo v1.2.3 --force
+
+  $ bb bb tag delete my-workspace my-repo release/1.2.3 --force -p work
+```
+
+_See code: [src/commands/bb/tag/delete.ts](https://github.com/hesedcasa/bb/blob/v0.17.0/src/commands/bb/tag/delete.ts)_
+
+## `bb bb tag list WORKSPACE REPOSLUG`
+
+List a repository's tags
+
+```
+USAGE
+  $ bb bb tag list WORKSPACE REPOSLUG [--page <value>] [--pagelen <value>] [-p <value>] [--q <value>] [--sort
+    <value>] [--toon]
+
+ARGUMENTS
+  WORKSPACE  Workspace slug or UUID
+  REPOSLUG   Repository slug
+
+FLAGS
+  -p, --profile=<value>  Authentication profile name
+      --page=<value>     [default: 1] Page number
+      --pagelen=<value>  [default: 10] Number of items per page
+      --q=<value>        Bitbucket query string to filter tags, e.g. name ~ "v1.2"
+      --sort=<value>     Field to sort by, e.g. name (prefix with - to reverse)
+      --toon             Format output as toon
+
+DESCRIPTION
+  List a repository's tags
+
+EXAMPLES
+  $ bb bb tag list my-workspace my-repo
+
+  $ bb bb tag list my-workspace my-repo --pagelen 25 --page 2
+
+  $ bb bb tag list my-workspace my-repo --sort name --q 'name ~ "v1"'
+```
+
+_See code: [src/commands/bb/tag/list.ts](https://github.com/hesedcasa/bb/blob/v0.17.0/src/commands/bb/tag/list.ts)_
 
 ## `bb bb workspace WORKSPACE`
 
