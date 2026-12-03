@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/hesedcasa/bb/compare/v0.17.0...v0.18.0) (2026-12-03)
+
+
+### 🎉 Features
+
+* **tag:** add bb tag get, list, create, and delete commands ([#204](https://github.com/hesedcasa/bb/issues/204)) ([160d78a](https://github.com/hesedcasa/bb/commit/160d78ad93252fe1c59d4193025ef8bd97a58dc9))
+
 ## [0.17.0](https://github.com/hesedcasa/bb/compare/v0.16.1...v0.17.0) (2026-11-18)
 
 
