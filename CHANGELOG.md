@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/hesedcasa/bb/compare/v0.18.0...v0.19.0) (2026-12-10)
+
+
+### 🎉 Features
+
+* add commit diffstat command ([#210](https://github.com/hesedcasa/bb/issues/210)) ([461b3f0](https://github.com/hesedcasa/bb/commit/461b3f073a6bdae7c870cbb294fa882a2f6ddde4))
+
+
+### 🛠️ Fixes
+
+* use pull_request trigger for PR title validation ([ee4f952](https://github.com/hesedcasa/bb/commit/ee4f952d4baf20447383fa3dee6436f338e28dab))
+
 ## [0.18.0](https://github.com/hesedcasa/bb/compare/v0.17.0...v0.18.0) (2026-12-03)
 
 
