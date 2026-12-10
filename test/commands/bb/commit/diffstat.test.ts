@@ -71,6 +71,19 @@ describe('commit:diffstat', () => {
     expect(logStub.calledOnceWith('toon-output')).to.be.true
   })
 
+  it('errors when the spec argument is missing', async () => {
+    const cmd = new CommitDiffstat(['my-ws', 'my-repo'], runOptions())
+
+    try {
+      await cmd.run()
+      expect.fail('expected run() to throw')
+    } catch (error: any) {
+      expect(error.message).to.include('Missing 1 required arg')
+    }
+
+    expect(getDiffstatStub.called).to.be.false
+  })
+
   it('errors when the auth config is missing', async () => {
     createProfileManagerStub.returns({loadAuthConfig: stub().resolves(null)})
     const cmd = new CommitDiffstat(['my-ws', 'my-repo', 'abc123'], runOptions())

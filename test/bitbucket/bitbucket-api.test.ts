@@ -535,6 +535,34 @@ describe('BitbucketApi', () => {
     })
   })
 
+  describe('getDiffstat edge cases', () => {
+    it('escapes ? and # in the spec and encodes workspace and repoSlug', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('w/s', 'repo', 'a?b#c')
+
+      const [url] = fetchStub.firstCall.args
+      expect(url).to.include('/repositories/w%2Fs/repo/diffstat/a%3Fb%23c?')
+    })
+
+    it('rejects a bare ".." or "." without calling fetch', async () => {
+      const dotdot = await api.getDiffstat('ws', 'repo', '..')
+      const dot = await api.getDiffstat('.', 'repo', 'abc')
+
+      expect(dotdot.success).to.be.false
+      expect(dot.success).to.be.false
+      expect(fetchStub.called).to.be.false
+    })
+
+    it('returns a failed ApiResult on an HTTP error', async () => {
+      fetchStub.resolves(new Response('{"error":{"message":"nope"}}', {status: 404}))
+
+      const result = await api.getDiffstat('ws', 'repo', 'abc123')
+
+      expect(result.success).to.be.false
+    })
+  })
+
   describe('listPullRequestCommits', () => {
     it('calls GET /pullrequests/:id/commits with pagelen', async () => {
       fetchStub.resolves(Response.json({values: []}, {status: 200}))
