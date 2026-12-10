@@ -34,7 +34,7 @@ src/
 ├── base-command.ts   # BaseCommand — all hand-written commands extend this
 ├── commands/bb/      # Oclif commands, namespaced under bb/
 │   ├── auth/         # add, delete, list, profile, test, update (all plugin-lib factories)
-│   ├── commit/       # index (get), list
+│   ├── commit/       # index (get), diffstat, list
 │   ├── pipeline/     # index (list), get, step/list, step/log, trigger
 │   ├── pr/           # index (get), activity, approve, comment, comment-delete,
 │   │                 # comment-reply, comment-resolve, comment-update, comments,

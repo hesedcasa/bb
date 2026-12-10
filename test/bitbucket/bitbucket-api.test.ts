@@ -512,6 +512,57 @@ describe('BitbucketApi', () => {
     })
   })
 
+  describe('getDiffstat', () => {
+    it('calls GET /diffstat/:spec with pagination params', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('ws', 'repo', 'abc123')
+
+      const [url] = fetchStub.firstCall.args
+      expect(url).to.include('/repositories/ws/repo/diffstat/abc123?')
+      expect(url).to.include('page=1')
+      expect(url).to.include('pagelen=500')
+    })
+
+    it('keeps a range spec intact and escapes a slash in a branch name', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('ws', 'repo', 'aaa..bbb', 2, 50)
+      await api.getDiffstat('ws', 'repo', 'feature/x..main')
+
+      expect(fetchStub.firstCall.args[0]).to.include('/diffstat/aaa..bbb?page=2&pagelen=50')
+      expect(fetchStub.secondCall.args[0]).to.include('/diffstat/feature%2Fx..main?')
+    })
+  })
+
+  describe('getDiffstat edge cases', () => {
+    it('escapes ? and # in the spec and encodes workspace and repoSlug', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('w/s', 'repo', 'a?b#c')
+
+      const [url] = fetchStub.firstCall.args
+      expect(url).to.include('/repositories/w%2Fs/repo/diffstat/a%3Fb%23c?')
+    })
+
+    it('rejects a bare ".." or "." without calling fetch', async () => {
+      const dotdot = await api.getDiffstat('ws', 'repo', '..')
+      const dot = await api.getDiffstat('.', 'repo', 'abc')
+
+      expect(dotdot.success).to.be.false
+      expect(dot.success).to.be.false
+      expect(fetchStub.called).to.be.false
+    })
+
+    it('returns a failed ApiResult on an HTTP error', async () => {
+      fetchStub.resolves(new Response('{"error":{"message":"nope"}}', {status: 404}))
+
+      const result = await api.getDiffstat('ws', 'repo', 'abc123')
+
+      expect(result.success).to.be.false
+    })
+  })
+
   describe('listPullRequestCommits', () => {
     it('calls GET /pullrequests/:id/commits with pagelen', async () => {
       fetchStub.resolves(Response.json({values: []}, {status: 200}))
