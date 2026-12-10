@@ -512,6 +512,29 @@ describe('BitbucketApi', () => {
     })
   })
 
+  describe('getDiffstat', () => {
+    it('calls GET /diffstat/:spec with pagination params', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('ws', 'repo', 'abc123')
+
+      const [url] = fetchStub.firstCall.args
+      expect(url).to.include('/repositories/ws/repo/diffstat/abc123?')
+      expect(url).to.include('page=1')
+      expect(url).to.include('pagelen=500')
+    })
+
+    it('keeps a range spec intact and escapes a slash in a branch name', async () => {
+      fetchStub.resolves(Response.json({values: []}, {status: 200}))
+
+      await api.getDiffstat('ws', 'repo', 'aaa..bbb', 2, 50)
+      await api.getDiffstat('ws', 'repo', 'feature/x..main')
+
+      expect(fetchStub.firstCall.args[0]).to.include('/diffstat/aaa..bbb?page=2&pagelen=50')
+      expect(fetchStub.secondCall.args[0]).to.include('/diffstat/feature%2Fx..main?')
+    })
+  })
+
   describe('listPullRequestCommits', () => {
     it('calls GET /pullrequests/:id/commits with pagelen', async () => {
       fetchStub.resolves(Response.json({values: []}, {status: 200}))

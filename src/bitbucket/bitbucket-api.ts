@@ -229,6 +229,27 @@ export class BitbucketApi {
   }
 
   /**
+   * Get the files a commit or range changed, with lines added and removed per file
+   *
+   * A single SHA is compared against its first parent; `<source>..<destination>` takes the diff the
+   * way Bitbucket's pull-request view does (source changes since the merge base). Each value carries
+   * `status`, `lines_added`, `lines_removed` and the `old`/`new` paths.
+   *
+   * @param workspace - Workspace slug or UUID
+   * @param repoSlug - Repository slug
+   * @param spec - Commit SHA, or a `<source>..<destination>` spec
+   * @param page - Page number
+   * @param pagelen - Number of items per page
+   */
+  // eslint-disable-next-line max-params
+  async getDiffstat(workspace: string, repoSlug: string, spec: string, page = 1, pagelen = 500): Promise<ApiResult> {
+    const params = new URLSearchParams({page: String(page), pagelen: String(pagelen)})
+    return this.request(
+      `/repositories/${workspace}/${repoSlug}/diffstat/${this.toPathSegment(spec)}?${params.toString()}`,
+    )
+  }
+
+  /**
    * Get the current authenticated user
    */
   async getCurrentUser(): Promise<ApiResult> {

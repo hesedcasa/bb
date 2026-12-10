@@ -70,6 +70,19 @@ export async function getCommit(
   return bb.getCommit(workspace, repoSlug, commitSha)
 }
 
+// eslint-disable-next-line max-params
+export async function getDiffstat(
+  config: AuthConfig,
+  workspace: string,
+  repoSlug: string,
+  spec: string,
+  page = 1,
+  pagelen = 500,
+): Promise<ApiResult> {
+  const bb = await getClient(config)
+  return bb.getDiffstat(workspace, repoSlug, spec, page, pagelen)
+}
+
 export async function getBranch(
   config: AuthConfig,
   workspace: string,
